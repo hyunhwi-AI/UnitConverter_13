@@ -1,0 +1,24 @@
+[project]
+name = "unit-converter"
+version = "0.0.0"
+description = "Unit Converter — ECB + Dual-Track TDD harness"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+markers = [
+    "customer: Track 1 — PRD Given/Then (acceptance)",
+    "developer: Track 2 — ECB layer unit tests",
+    "ecb_entity: ECB Entity layer",
+    "ecb_control: ECB Control layer",
+    "ecb_boundary: ECB Boundary layer",
+    "p0: PRD priority P0",
+    "p1: PRD priority P1",
+    "p2: PRD priority P2",
+]

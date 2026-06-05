@@ -41,6 +41,13 @@ Pain은 “변환기 부재”가 아니라 **실수 비용이 커서 수동 안
 
 상세 요구사항은 [docs/PRD.md](./docs/PRD.md) 참고.
 
+### ECB + Dual-Track TDD Harness
+
+- 골격: [`docs/HARNESS.md`](./docs/HARNESS.md) · 프로덕션 **루트** · `tests/`
+- UI Track (`customer`) 17건: `pytest --collect-only` (PRD §8)
+- Rule `.cursorrules` · Skill `@dual-track-ecb-tdd` · RED Command `/tdd-red`
+- 실행: `pip install pytest` 후 `pytest` 또는 `scripts/run_dual_track.ps1`
+
 ### 가상환경 설정 및 실행
 ```bash
 # 가상환경 생성

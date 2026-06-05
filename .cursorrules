@@ -1,0 +1,74 @@
+# Unit Converter — Cursor Rules
+
+## 용어 (Phase · Track)
+
+| 용어 | 값 | 의미 |
+|------|-----|------|
+| **TDD Phase** | `red` \| `green` \| `refactor` | TDD 사이클 단계 (소문자) |
+| **PRD Phase** | `1` \| `2` \| `3` \| `4` | PRD·Report 구현 로드맵 |
+| **Track** | `UI` \| `Logic` | Dual-Track 이름 |
+| **pytest 마커** | `customer` \| `developer` | UI→`customer`, Logic→`developer` |
+
+선언 예 (한국어, 수정 전·후):
+
+```
+TDD Phase: red | PRD Phase: 1 | Layer: N/A | Track: UI (customer) | Test ID: FR-01 — RED
+```
+
+## 도메인 · 컨텍스트 (작업 시작 시 필수)
+
+- 작업 전 **항상** 읽을 것: `README.md`, `Report/*.md` (진행·PRD Phase·리스크).
+- 요구사항: `docs/PRD.md` §8 Test ID. 절차: `docs/HARNESS.md`.
+- README·Report vs PRD 충돌 시 **최신 Report** 우선, 사용자에게 1줄로 알림.
+
+## 아키텍처 · 파일 배치
+
+- **프로덕션 코드**: 저장소 **루트만** (`UnitConverter.py`, `parser.py`, `registry.py` 등 루트 모듈).
+- **`unit_converter/`**: ECB **참조용 골격**만. 프로덕션 구현·수정 **금지** (테스트는 `tests/`).
+- **테스트**: `tests/` 만. UI Track `tests/customer/`, Logic Track `tests/developer/{entity,control,boundary}/`.
+- **Test ID**: UI=`tests/manifest.json` `customer[]` (FR/NFR/EXT). Logic=`D-*` (`.cursor/skills/dual-track-ecb-tdd/reference.md`) + manifest `developer` 힌트.
+- 설정 `config/`, 문서 `docs/`, 리포트 `Report/`.
+
+## ECB · import 방향 (루트 모듈 기준)
+
+- **Entity** (루트 도메인 모듈): 표준 라이브러리만. Control·Boundary·I/O·pytest import 금지.
+- **Control**: Entity만 import. Boundary 구현체 직접 import 금지.
+- **Boundary** (Parser, Registry, Converter, Printer, Validator, CLI): Entity·Control import 가능. 역방향 금지.
+- **Composition root** (`UnitConverter.py`): Boundary 조립·CLI만.
+
+## TDD · Dual-Track (RED → GREEN → REFACTOR)
+
+- 허용 사이클만: **RED → GREEN → REFACTOR**. 한 번에 하나의 Test ID.
+- **권장 순서**: 동일 FR에 **UI Track RED → Logic Track RED → GREEN → REFACTOR**. Logic만 먼저면 Report에 사유 1줄.
+- **금지**: assert 완화·삭제, dummy assert, broad except, `warnings.filterwarnings("ignore")`, skip, xfail, `pytest.skip()`.
+- skeleton `skip` 제거는 Given/Then 구현과 **동시**에만.
+- RED 없이 GREEN 금지. REFACTOR 후 관련 pytest 재실행.
+
+## pytest · Test/Review Loop
+
+- **각 TDD Phase 후** pytest 실행·통과/실패/skip 보고.
+- PRD Phase 1·P0: `pytest -m "customer and p0"`. Logic: `pytest -m "ecb_<layer> and developer"`.
+- PRD Phase·기능 완료: `pytest` 전체, **skip 0**, 실패 0.
+- 마커: `customer`|`developer`, Logic은 `ecb_entity`|`ecb_control`|`ecb_boundary`, `p0`/`p1`/`p2`.
+
+## Cursor Skill · Command
+
+- **전체 TDD·ECB**: Skill `@dual-track-ecb-tdd` (`.cursor/skills/dual-track-ecb-tdd/SKILL.md`).
+- **RED만**: Command `/tdd-red` — Skill RED 절차의 단축; GREEN/REFACTOR는 Skill 따름.
+
+## Golden · 스냅샷 (Hook과 분리)
+
+- Golden·snapshot 갱신은 **사용자 승인 후만**. Hook 있으면 Rule=정책, Hook=강제.
+
+## 구현 · 우선순위
+
+- P0: Job A. PRD §11 SRP·OCP — 루트 모듈로 Parser/Registry/Converter/Printer/Validator 분리.
+- `UnitConverter.py` 단계적 개선; 무분별 전면 재작성 금지.
+
+## AI · git
+
+- 사용자-facing·커밋 메시지: **한국어**.
+- Ask 모드: 코드·테스트·설정 수정 금지.
+- `git commit` / `push` / PR: **사용자 명시 요청 시만**.
+- PRD Phase 완료 시 `Report/*.md`에 Test ID·pytest 요약 권장.
+
