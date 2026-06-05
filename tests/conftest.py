@@ -14,6 +14,15 @@ from tests._manifest import load_manifest
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def pytest_addoption(parser: pytest.Parser) -> None:
+    parser.addoption(
+        "--update-golden",
+        action="store_true",
+        default=False,
+        help="Update golden stdout snapshots (requires explicit user approval per .cursorrules)",
+    )
+
+
 def _priority_marker(priority: str) -> str:
     return {"P0": "p0", "P1": "p1", "P2": "p2"}.get(priority, "p0")
 
@@ -37,6 +46,20 @@ def cli_runner():
         )
 
     return _run
+
+
+@pytest.fixture
+def golden(request: pytest.FixtureRequest):
+    """Assert or update golden stdout snapshots."""
+
+    from tests._golden import assert_golden_stdout
+
+    update = request.config.getoption("--update-golden")
+
+    def _assert(test_id: str, stdout: str) -> None:
+        assert_golden_stdout(test_id, stdout, update=update)
+
+    return _assert
 
 
 def pytest_collection_modifyitems(
