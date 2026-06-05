@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+import composition  # noqa: F401 — wire Control ← Boundary before tests use workflows
 from tests._manifest import load_manifest
 
 ROOT = Path(__file__).resolve().parent.parent

@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from workflows import convert_input
+from composition import convert_input
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -6,18 +6,25 @@ import json
 
 from models import ConversionLine, ConversionResult, ParsedInput
 
+_DISPLAY_NAMES: dict[str, str] = {
+    "centimeter": "cm",
+    "meter": "meter",
+    "feet": "feet",
+    "yard": "yard",
+}
+
 
 def _display_unit(unit: str) -> str:
-    return {"centimeter": "cm", "meter": "meter", "feet": "feet", "yard": "yard"}.get(unit, unit)
+    return _DISPLAY_NAMES.get(unit, unit)
 
 
 def format_output(
     parsed: ParsedInput,
     converted: dict[str, float],
     *,
+    display_order: list[str] | None = None,
     for_region: str | None = None,
     dual: bool = False,
-    all_units: bool = False,
     output_format: str = "table",
 ) -> ConversionResult:
     """Format CLI output with optional warnings."""
@@ -49,14 +56,7 @@ def format_output(
             )
         return ConversionResult(lines=tuple(lines), warnings=tuple(warnings))
 
-    if all_units:
-        order = ["meter", "feet", "yard"]
-    elif for_region == "UK":
-        order = ["yard", "meter", "feet"]
-    elif parsed.unit == "feet":
-        order = ["meter", "feet"]
-    else:
-        order = ["meter", "feet"]
+    order = display_order if display_order is not None else ["meter", "feet"]
 
     for unit in order:
         if unit not in converted:
