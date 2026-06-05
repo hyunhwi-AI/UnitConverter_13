@@ -1,4 +1,4 @@
-"""Boundary: unit ratios & registration (NFR-01, EXT-01~02)."""
+"""Boundary: unit ratios, aliases & registration (NFR-01, EXT-01~02)."""
 
 from __future__ import annotations
 
@@ -13,6 +13,39 @@ _BUILTIN: dict[str, float] = {
     "yard": 1 / 1.09361,
     "centimeter": 0.01,
 }
+
+_UNIT_ALIASES: dict[str, str] = {
+    "meter": "meter",
+    "meters": "meter",
+    "m": "meter",
+    "미터": "meter",
+    "feet": "feet",
+    "foot": "feet",
+    "ft": "feet",
+    "피트": "feet",
+    "yard": "yard",
+    "yards": "yard",
+    "yd": "yard",
+    "야드": "yard",
+    "centimeter": "centimeter",
+    "centimeters": "centimeter",
+    "cm": "centimeter",
+    "센티미터": "centimeter",
+    "inch": "inch",
+    "inches": "inch",
+    "in": "inch",
+}
+
+
+def canonical_unit(unit_raw: str) -> str:
+    """Map user-facing unit token to canonical registry name."""
+    key = unit_raw.strip()
+    lower = key.lower()
+    if lower in _UNIT_ALIASES:
+        return _UNIT_ALIASES[lower]
+    if key in _UNIT_ALIASES:
+        return _UNIT_ALIASES[key]
+    return lower
 
 
 def default_units() -> dict[str, float]:

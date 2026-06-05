@@ -5,44 +5,12 @@ from __future__ import annotations
 import re
 
 from models import ParsedInput
-from registry import default_units
+from registry import canonical_unit, default_units
 from validator import validate
-
-_ALIASES: dict[str, str] = {
-    "meter": "meter",
-    "meters": "meter",
-    "m": "meter",
-    "미터": "meter",
-    "feet": "feet",
-    "foot": "feet",
-    "ft": "feet",
-    "피트": "feet",
-    "yard": "yard",
-    "yards": "yard",
-    "yd": "yard",
-    "야드": "yard",
-    "centimeter": "centimeter",
-    "centimeters": "centimeter",
-    "cm": "centimeter",
-    "센티미터": "centimeter",
-    "inch": "inch",
-    "inches": "inch",
-    "in": "inch",
-}
-
-
-def _canonical(unit_raw: str) -> str:
-    key = unit_raw.strip()
-    lower = key.lower()
-    if lower in _ALIASES:
-        return _ALIASES[lower]
-    if key in _ALIASES:
-        return _ALIASES[key]
-    return lower
 
 
 def parse(input_str: str) -> ParsedInput:
-    """Parse user input into value and unit."""
+    """Parse and validate user input into value and canonical unit."""
     text = input_str.strip()
     if not text or "/" in text:
         raise ValueError("invalid format")
@@ -73,7 +41,6 @@ def parse(input_str: str) -> ParsedInput:
             else:
                 raise ValueError("invalid format")
 
-    unit = _canonical(unit_raw)
-    parsed = ParsedInput(value, unit)
+    parsed = ParsedInput(value, canonical_unit(unit_raw))
     validate(parsed, frozenset(default_units().keys()))
     return parsed

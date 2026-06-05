@@ -8,9 +8,9 @@
 - ECB(Entity · Control · Boundary) + Dual-Track TDD로 구현. 프로덕션 코드는 **저장소 루트** (`parser.py`, `workflows.py` 등).
 - 새 단위는 `register_unit()` 등록(OCP)으로 추가. 변환·파싱·출력은 테스트로 검증.
 
-**현재 상태 (Report 04 기준):** TDD **GREEN** 완료 (27 passed) · Golden Master 7쌍 (34 passed 합계) · REFACTOR·Hook 미착수 · 브랜치 `green`
+**현재 상태 (Report 05 기준):** TDD **REFACTOR** 완료 (34 passed) · Golden Master 7쌍 회귀 없음 · Hook 미착수
 
-진행 리포트: [`Report/03.REPORT.md`](./Report/03.REPORT.md) (RED) · [`Report/04.REPORT.md`](./Report/04.REPORT.md) (GREEN · Golden)
+진행 리포트: [`Report/03.REPORT.md`](./Report/03.REPORT.md) (RED) · [`Report/04.REPORT.md`](./Report/04.REPORT.md) (GREEN · Golden) · [`Report/05.REPORT.md`](./Report/05.REPORT.md) (REFACTOR)
 
 ### Mom Test 요약
 
@@ -43,9 +43,9 @@
 | Layer | 모듈 | 역할 |
 |-------|------|------|
 | Entity | `models.py` | `ParsedInput`, `ConversionResult` |
-| Control | `workflows.py` | `convert_input()` 오케스트레이션 |
+| Control | `workflows.py` | `convert_input()` · `resolve_target_units()` (Entity만 import) |
 | Boundary | `parser.py`, `validator.py`, `registry.py`, `converter.py`, `printer.py` | 파싱·검증·단위·변환·출력 |
-| Composition root | `UnitConverter.py` | argv CLI (`argparse`) |
+| Composition root | `composition.py`, `UnitConverter.py` | Boundary→Control wiring · argv CLI |
 
 `unit_converter/`는 ECB **참조 골격**만 (프로덕션 수정 없음).
 
@@ -175,11 +175,11 @@ deactivate
 | # | Activity | 상태 (Report 04 누적) |
 |---|----------|----------------------|
 | 1 | 문제 코드 및 기본 요구사항 분석 (0.5h) | ✅ 완료 |
-| 2 | 기본·품질 요구사항 구현 (2h) | ✅ GREEN ~90% (REFACTOR 남음) |
+| 2 | 기본·품질 요구사항 구현 (2h) | ✅ GREEN + REFACTOR |
 | 3 | TC 구현 (0.5h) | ✅ TDD 27 + Golden 7 (~95%) |
 | 4 | 추가 요구사항 구현 (2h) | 🔄 Golden·OCP·json 등 부분 완료 |
 | 5 | 회고 및 발표 (1h) | 🔄 Report 01~04 |
 
-**AI 활용 흐름:** Mom Test → Test Plan (03) → 일괄 RED → Phase GREEN (04) → Golden Master → (다음) REFACTOR
+**AI 활용 흐름:** Mom Test → Test Plan (03) → 일괄 RED → Phase GREEN (04) → Golden Master → REFACTOR (05)
 
-Transcript: [`Prompting/03.REPORT-prompting.md`](./Prompting/03.REPORT-prompting.md) · [`Prompting/04.REPORT-prompting.md`](./Prompting/04.REPORT-prompting.md)
+Transcript: [`Prompting/03.REPORT-prompting.md`](./Prompting/03.REPORT-prompting.md) · [`Prompting/04.REPORT-prompting.md`](./Prompting/04.REPORT-prompting.md) · [`Prompting/05.REPORT-prompting.md`](./Prompting/05.REPORT-prompting.md)
