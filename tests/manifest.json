@@ -1,0 +1,38 @@
+{
+  "customer": [
+    {"id": "FR-01", "priority": "P0", "given": "meter:2.5", "then": "value=2.5, unit=meter"},
+    {"id": "FR-01a", "priority": "P2", "given": "100 m", "then": "value=100, unit=meter"},
+    {"id": "FR-01b", "priority": "P2", "given": "1.8 미터", "then": "value=1.8, unit=meter"},
+    {"id": "FR-02", "priority": "P0", "given": "meter:2.5", "then": "meter·feet 출력 (yard는 --all)"},
+    {"id": "FR-02-ext", "priority": "P1", "given": "--all + meter:2.5", "then": "feet≈8.20, yard≈2.73 등"},
+    {"id": "FR-03", "priority": "P0", "given": "cubit:1", "then": "명확한 에러"},
+    {"id": "FR-04", "priority": "P0", "given": "meter:-1", "then": "거부/예외"},
+    {"id": "FR-05", "priority": "P0", "given": "meter / abc", "then": "형식 에러"},
+    {"id": "FR-06", "priority": "P0", "given": "--for US + 1.8m", "then": "ft 불일치 경고 + ft 값"},
+    {"id": "FR-07", "priority": "P0", "given": "--dual + 180cm", "then": "180 cm (5.91 ft)"},
+    {"id": "FR-08", "priority": "P1", "given": "--for UK + 10m", "then": "yard 우선 출력"},
+    {"id": "FR-09", "priority": "P1", "given": "12feet", "then": "≈ 3.66 m 강조"},
+    {"id": "NFR-01", "priority": "P0", "given": "inch 추가", "then": "Converter 수정 없음"},
+    {"id": "NFR-02", "priority": "P0", "given": "—", "then": "4컴포넌트 분리"},
+    {"id": "EXT-01", "priority": "P1", "given": "units.json", "then": "비율 반영"},
+    {"id": "EXT-02", "priority": "P1", "given": "cubit 등록", "then": "즉시 변환"},
+    {"id": "EXT-03", "priority": "P2", "given": "--format json", "then": "JSON 출력"}
+  ],
+  "developer": {
+    "entity": [
+      "Measure / ParsedInput domain invariants",
+      "ConversionResult / Warning payload"
+    ],
+    "control": [
+      "ConvertWorkflow orchestration",
+      "ValidationPipeline (FR-03~05)"
+    ],
+    "boundary": [
+      "Parser adapter (FR-01)",
+      "Registry adapter (NFR-01, EXT-01~02)",
+      "Converter adapter (FR-02, FR-09)",
+      "Printer adapter (FR-06~08, EXT-03)",
+      "CLI / argv adapter (PRD §10)"
+    ]
+  }
+}
