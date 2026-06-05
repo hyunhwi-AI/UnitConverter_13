@@ -1,19 +1,17 @@
-"""Dual-Track TDD harness — shared pytest hooks (no test bodies)."""
+"""Dual-Track TDD harness — shared pytest hooks and fixtures."""
 
 from __future__ import annotations
 
-import json
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-MANIFEST_PATH = Path(__file__).parent / "manifest.json"
+from tests._manifest import load_manifest
 
-
-def _load_manifest() -> dict[str, Any]:
-    with MANIFEST_PATH.open(encoding="utf-8") as f:
-        return json.load(f)
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def _priority_marker(priority: str) -> str:
@@ -22,30 +20,32 @@ def _priority_marker(priority: str) -> str:
 
 @pytest.fixture(scope="session")
 def manifest() -> dict[str, Any]:
-    return _load_manifest()
+    return load_manifest()
 
 
-def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
-    """Parametrize UI Track (customer) from manifest.json."""
-    if "customer_case" not in metafunc.fixturenames:
-        return
+@pytest.fixture
+def cli_runner():
+    """Run UnitConverter.py with argv; for UI Track CLI acceptance (Phase 1+)."""
 
-    cases = _load_manifest().get("customer", [])
-    metafunc.parametrize(
-        "customer_case",
-        cases,
-        ids=[c["id"] for c in cases],
-    )
+    def _run(*argv: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(ROOT / "UnitConverter.py"), *argv],
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+            check=False,
+        )
+
+    return _run
 
 
 def pytest_collection_modifyitems(
     config: pytest.Config,
     items: list[pytest.Item],
 ) -> None:
-    """Auto-apply priority markers on customer-track items."""
+    """Auto-apply priority markers from test name suffix (_p0 / _p1 / _p2)."""
     for item in items:
-        if "customer_case" not in item.fixturenames:
-            continue
-        case = item.callspec.params["customer_case"]  # type: ignore[attr-defined]
-        marker = _priority_marker(case.get("priority", "P0"))
-        item.add_marker(getattr(pytest.mark, marker))
+        for suffix, marker in (("_p0", "p0"), ("_p1", "p1"), ("_p2", "p2")):
+            if suffix in item.name:
+                item.add_marker(getattr(pytest.mark, marker))
+                break
