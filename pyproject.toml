@@ -21,4 +21,5 @@ markers = [
     "p0: PRD priority P0",
     "p1: PRD priority P1",
     "p2: PRD priority P2",
+    "golden: Golden Master CLI stdout snapshot",
 ]
